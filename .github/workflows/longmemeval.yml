@@ -126,7 +126,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p models/gliner-bi-edge
-          gh release download gliner-bi-edge-onnx-v1 --repo "$GITHUB_REPOSITORY" --dir models/gliner-bi-edge
+          gh release download gliner-bi-edge-onnx-v1 --repo varun29ankuS/shodh-memory --dir models/gliner-bi-edge
+          (cd models/gliner-bi-edge && shasum -a 256 -c ../../scripts/gliner-bi-edge-onnx-v1.sha256)
 
       - name: Verify GLiNER assets (hard gate)
         run: |
