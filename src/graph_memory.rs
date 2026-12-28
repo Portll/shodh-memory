@@ -15932,6 +15932,13 @@ mod tests {
         let dali = graph
             .add_entity(canon_entity("Dali", EntityLabel::Vehicle, true, 5, dali_kb))
             .unwrap();
+        // `add_entity` ignores the count it is given and starts every node at 1.
+        // Without a second mention the two Dali nodes tie, and the survivor is
+        // whichever random UUID sorts last.
+        let again = graph
+            .add_entity(canon_entity("Dali", EntityLabel::Vehicle, true, 5, dali_kb))
+            .unwrap();
+        assert_eq!(again, dali, "a re-mention must land on the same node");
         let the_dali = graph
             .add_entity(canon_entity(
                 "the Dali",
@@ -15969,6 +15976,11 @@ mod tests {
             ))
             .unwrap();
         assert_ne!(dali, the_dali, "fixture must start with two Dali nodes");
+        let mentions = |id: &Uuid| graph.get_entity(id).unwrap().unwrap().mention_count;
+        assert!(
+            mentions(&dali) > mentions(&the_dali),
+            "fixture must make \"Dali\" the most-mentioned node"
+        );
 
         // Canonical already holds Dali→Baltimore LocatedIn, so the member's
         // copy of the same triple must DEDUP into it, not duplicate it.
